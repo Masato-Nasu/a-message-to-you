@@ -60,8 +60,9 @@ export async function onRequestPost(context) {
         Authorization: `Bearer ${env.OPENAI_API_KEY}`,
       },
       body: JSON.stringify({
-        model: env.OPENAI_MODEL || 'gpt-4.1-mini',
-        temperature: 0.2,
+        model: (/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(env.OPENAI_MODEL).trim()),
+        ...((/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(env.OPENAI_MODEL).trim()) === "gpt-6-luna" ? { reasoning_effort: "none" } : {}),
+        ...((/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(env.OPENAI_MODEL).trim()) === "gpt-6-luna" ? {} : { temperature: 0.2 }),
         response_format: { type: 'json_object' },
         messages: [
           { role: 'system', content: 'Return valid JSON only.' },
