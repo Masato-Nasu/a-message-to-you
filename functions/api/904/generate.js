@@ -239,7 +239,7 @@ function extractResponseText(payload) {
 async function runOpenAI(env, mode, imageDataUrl) {
   if (!env.OPENAI_API_KEY) return null;
 
-  const model = env.OPENAI_MODEL || "gpt-4.1-mini";
+  const model = (/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(env.OPENAI_MODEL).trim());
   const systemPrompt = [
     "You generate pseudo-manual text for a retro CRT PWA called CODE 904 / MALFUNCTION / MEAN SLIPPER.",
     "Return only valid JSON.",
@@ -264,7 +264,7 @@ async function runOpenAI(env, mode, imageDataUrl) {
     },
     body: JSON.stringify({
       model,
-      temperature: 1,
+      ...(model === "gpt-6-luna" ? { reasoning: { effort: "none" } } : { temperature: 1 }),
       max_output_tokens: 700,
       input: [
         {
@@ -330,7 +330,7 @@ export async function onRequestPost(context) {
     return json({
       ok: true,
       usedAI,
-      model: context.env.OPENAI_MODEL || "gpt-4.1-mini",
+      model: (/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(context.env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(context.env.OPENAI_MODEL).trim()),
       warning,
       result,
     });
