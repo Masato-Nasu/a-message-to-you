@@ -130,7 +130,8 @@ export async function onRequestPost(context) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: context.env.OPENAI_MODEL_VISION || context.env.OPENAI_MODEL || 'gpt-4.1-mini',
+        model: (/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(context.env.OPENAI_MODEL_VISION || context.env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(context.env.OPENAI_MODEL_VISION || context.env.OPENAI_MODEL).trim()),
+        ...((/^(?:gpt-4\.1-mini(?:-2025-04-14)?|gpt-6-luna)?$/i.test(String(context.env.OPENAI_MODEL_VISION || context.env.OPENAI_MODEL || "").trim()) ? "gpt-6-luna" : String(context.env.OPENAI_MODEL_VISION || context.env.OPENAI_MODEL).trim()) === "gpt-6-luna" ? { reasoning: { effort: "none" } } : {}),
         instructions: buildInstructions(selectedMode),
         input: [
           {
